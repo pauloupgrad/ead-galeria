@@ -3,10 +3,13 @@
 /**
  * @var array<string, mixed> $curso
  * @var ?array<string, mixed> $videoAtual
+ * @var ?int $anteriorVideoId
+ * @var ?int $proximoVideoId
  * @var array<int, int> $concluidos
  * @var int $progresso
  */
 $tituloPagina = 'Assistindo: ' . $curso['titulo'];
+$isAdmin      = ($_SESSION['usuario_nivel'] ?? '') === 'Administrador';
 ?>
 
 <!-- Barra Superior -->
@@ -14,7 +17,9 @@ $tituloPagina = 'Assistindo: ' . $curso['titulo'];
     <div class="container">
         <span class="navbar-brand fw-bold mb-0 h1">Bem-vindo ao <span class="text-warning"><?= htmlspecialchars($curso['titulo']) ?></span> Tenha uma ótima aula.</span>
         <div class="d-flex gap-2">
-            <a href="index.php?acao=exibir&id=<?= (int)$curso['id'] ?>" class="btn btn-sm btn-outline-secondary">⚙️ Gerenciar Aulas</a>
+            <?php if ($isAdmin): ?>
+                <a href="index.php?acao=exibir&id=<?= (int)$curso['id'] ?>" class="btn btn-sm btn-outline-secondary">⚙️ Gerenciar Aulas</a>
+            <?php endif; ?>
             <a href="index.php" class="btn btn-sm btn-outline-light">← Todos os Cursos</a>
         </div>
     </div>
@@ -29,26 +34,46 @@ $tituloPagina = 'Assistindo: ' . $curso['titulo'];
             <?php if ($videoAtual): ?>
                 <div class="ratio ratio-16x9 bg-black rounded overflow-hidden shadow">
                     <iframe
-                        src="<?= htmlspecialchars(\Helpers\Youtube::formatarEmbed($videoAtual['url'])) ?>"
+                        src="<?= htmlspecialchars(\Helpers\Youtube::formatarEmbed($videoAtual['url_video'] ?? $videoAtual['url'] ?? '')) ?>"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowfullscreen>
                     </iframe>
                 </div>
 
+                <!-- Título da Aula + Botões de Ação e Navegação -->
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4 pb-3 border-bottom">
                     <div>
                         <h2 class="h4 mb-1"><?= (int)$videoAtual['ordem'] ?>. <?= htmlspecialchars($videoAtual['titulo']) ?></h2>
                         <p class="text-body-secondary mb-0">Instrutor: <?= htmlspecialchars($curso['instrutor']) ?></p>
                     </div>
 
-                    <?php $aulaConcluida = in_array($videoAtual['id'], $concluidos, true); ?>
-                    <form action="index.php?acao=concluir_aula" method="POST">
-                        <input type="hidden" name="curso_id" value="<?= (int)$curso['id'] ?>">
-                        <input type="hidden" name="video_id" value="<?= (int)$videoAtual['id'] ?>">
-                        <button type="submit" class="btn <?= $aulaConcluida ? 'btn-outline-success' : 'btn-success' ?> fw-semibold">
-                            <?= $aulaConcluida ? '✅ Aula Concluída (Desmarcar)' : '✔ Marcar como Concluída' ?>
-                        </button>
-                    </form>
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <!-- Botão Aula Anterior -->
+                        <?php if ($anteriorVideoId !== null): ?>
+                            <a href="index.php?acao=assistir&id=<?= (int)$curso['id'] ?>&video_id=<?= $anteriorVideoId ?>" class="btn btn-outline-secondary">
+                                ← Anterior
+                            </a>
+                        <?php endif; ?>
+
+                        <!-- Botão Concluir Aula -->
+                        <?php $aulaConcluida = in_array($videoAtual['id'], $concluidos, true); ?>
+                        <form action="index.php?acao=concluir_aula" method="POST" class="d-inline">
+                            <input type="hidden" name="curso_id" value="<?= (int)$curso['id'] ?>">
+                            <input type="hidden" name="video_id" value="<?= (int)$videoAtual['id'] ?>">
+                            <button type="submit" class="btn <?= $aulaConcluida ? 'btn-outline-success' : 'btn-success' ?> fw-semibold">
+                                <?= $aulaConcluida ? '✅ Aula Concluída (Desmarcar)' : '✔ Marcar como Concluída' ?>
+                            </button>
+                        </form>
+
+                        <!-- Botão Próxima Aula -->
+                        <?php if ($proximoVideoId !== null): ?>
+                            <a href="index.php?acao=assistir&id=<?= (int)$curso['id'] ?>&video_id=<?= $proximoVideoId ?>" class="btn btn-primary fw-semibold">
+                                Próxima Aula →
+                            </a>
+                        <?php else: ?>
+                            <span class="badge bg-success py-2 px-3">🎓 Fim do Curso</span>
+                        <?php endif; ?>
+                    </div>
                 </div>
             <?php else: ?>
                 <div class="alert alert-info">Nenhuma aula cadastrada neste curso ainda.</div>
@@ -72,7 +97,6 @@ $tituloPagina = 'Assistindo: ' . $curso['titulo'];
             <div class="accordion accordion-flush" id="accordionModulos">
                 <?php foreach ($curso['modulos'] as $modulo): ?>
                     <?php
-                    // Verifica se a aula atual pertence a este módulo para deixá-lo aberto
                     $moduloAberto = false;
                     foreach ($modulo['videos'] as $v) {
                         if ($videoAtual && $v['id'] === $videoAtual['id']) {

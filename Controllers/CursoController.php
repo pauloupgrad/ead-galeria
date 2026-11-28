@@ -172,32 +172,46 @@ readonly class CursoController
             exit;
         }
 
-        $videoAtual = null;
-        $totalVideos = 0;
-
+        // Organiza todos os vídeos de todos os módulos em uma lista sequencial única
+        $todosVideos = [];
         foreach ($curso['modulos'] as $modulo) {
             foreach ($modulo['videos'] as $video) {
-                $totalVideos++;
-                if ($videoAtual === null || $video['id'] === $videoId) {
-                    $videoAtual = $video;
-                    if ($video['id'] === $videoId) {
-                        // Continua contando o total de vídeos, mas trava o $videoAtual
-                        $videoId = -1;
-                    }
-                }
+                $todosVideos[] = $video;
+            }
+        }
+
+        $totalVideos     = count($todosVideos);
+        $videoAtual      = null;
+        $anteriorVideoId = null;
+        $proximoVideoId  = null;
+
+        // Localiza o vídeo atual e captura os IDs do anterior e do próximo na sequência
+        foreach ($todosVideos as $indice => $video) {
+            if ($videoId === null || (int)$video['id'] === $videoId) {
+                $videoAtual      = $video;
+                $anteriorVideoId = isset($todosVideos[$indice - 1])
+                    ? (int)$todosVideos[$indice - 1]['id']
+                    : null;
+                $proximoVideoId  = isset($todosVideos[$indice + 1])
+                    ? (int)$todosVideos[$indice + 1]['id']
+                    : null;
+                break;
             }
         }
 
         $concluidos = $this->cursoModel->listarVideosConcluidos(session_id(), $cursoId);
-        $progresso = $totalVideos > 0 ? (int)round((count($concluidos) / $totalVideos) * 100) : 0;
+        $progresso  = $totalVideos > 0 ? (int)round((count($concluidos) / $totalVideos) * 100) : 0;
 
         $this->render('curso_assistir', [
-            'curso' => $curso,
-            'videoAtual' => $videoAtual,
-            'concluidos' => $concluidos,
-            'progresso' => $progresso
+            'curso'           => $curso,
+            'videoAtual'      => $videoAtual,
+            'anteriorVideoId' => $anteriorVideoId,
+            'proximoVideoId'  => $proximoVideoId,
+            'concluidos'      => $concluidos,
+            'progresso'       => $progresso
         ]);
     }
+
 
     public function concluirAula(): void
     {
