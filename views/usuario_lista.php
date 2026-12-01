@@ -6,8 +6,8 @@ $tituloPagina = 'Gerenciar Usuários';
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">Usuários Cadastrados</h1>
         <div>
-            <a href="index.php?acao=usuario_criar" class="btn btn-primary">+ Novo Usuário</a>
-            <a href="index.php?acao=logout" class="btn btn-outline-danger ms-2">Sair</a>
+            <a href="index.php?acao=usuario_criar" class="btn btn-primary"><i class="bi bi-check-circle"></i> Novo Usuário</a>
+            <a href="index.php?acao=logout" class="btn btn-outline-danger ms-2"><i class="bi bi-box-arrow-right"></i> Sair</a>
         </div>
     </div>
 
@@ -42,9 +42,9 @@ $tituloPagina = 'Gerenciar Usuários';
                                     </span>
                                 </td>
                                 <td class="text-end">
-                                    <a href="index.php?acao=usuario_editar&id=<?= (int)$u['id'] ?>" class="btn btn-sm btn-outline-secondary">Editar</a>
+                                    <a href="index.php?acao=usuario_editar&id=<?= (int)$u['id'] ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil-square"></i> Editar</a>
                                     <form action="index.php?acao=usuario_excluir&id=<?= (int)$u['id'] ?>" method="POST" class="d-inline" onsubmit="return confirm('Excluir este usuário permanentemente?');">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Excluir</button>
                                     </form>
                                 </td>
                             </tr>

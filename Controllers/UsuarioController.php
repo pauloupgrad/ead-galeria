@@ -37,7 +37,7 @@ readonly class UsuarioController
         $senha          = (string) ($_POST['senha'] ?? '');
         $confirmarSenha = (string) ($_POST['confirmar_senha'] ?? '');
         $nivelInput     = (string) ($_POST['nivel'] ?? '');
-        $nivel          = in_array($nivelInput, ['Administrador', 'convidado'], true) ? $nivelInput : 'convidado';
+        $nivel          = in_array($nivelInput, ['Administrador','Professor', 'Convidado'], true) ? $nivelInput : 'Convidado';
 
         if ($nome === '' || $email === '') {
             Flash::set('erro', 'Nome e E-mail são campos obrigatórios.');

@@ -58,4 +58,16 @@ readonly class AuthController
 
         require __DIR__ . "/../views/layout.php";
     }
+
+    public function alternarTema(): void
+    {
+        // Se ainda não existe na sessão, assume true (padrão atual do seu layout) e inverte
+        $temaAtual = $_SESSION['tema_escuro'] ?? true;
+        $_SESSION['tema_escuro'] = !$temaAtual;
+
+        // Volta exatamente para a página onde o usuário estava
+        $paginaAnterior = $_SERVER['HTTP_REFERER'] ?? 'index.php?acao=index';
+        header("Location: {$paginaAnterior}");
+        exit;
+    }
 }

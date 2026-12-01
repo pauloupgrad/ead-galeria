@@ -10,6 +10,7 @@
  */
 $tituloPagina = 'Assistindo: ' . $curso['titulo'];
 $isAdmin      = ($_SESSION['usuario_nivel'] ?? '') === 'Administrador';
+$isProfessor      = ($_SESSION['usuario_nivel'] ?? '') === 'Professor';
 ?>
 
 <!-- Barra Superior -->
@@ -17,7 +18,7 @@ $isAdmin      = ($_SESSION['usuario_nivel'] ?? '') === 'Administrador';
     <div class="container">
         <span class="navbar-brand fw-bold mb-0 h1">Bem-vindo ao <span class="text-warning"><?= htmlspecialchars($curso['titulo']) ?></span> Tenha uma ótima aula.</span>
         <div class="d-flex gap-2">
-            <?php if ($isAdmin): ?>
+            <?php if ($isAdmin || $isProfessor): ?>
                 <a href="index.php?acao=exibir&id=<?= (int)$curso['id'] ?>" class="btn btn-sm btn-outline-secondary">⚙️ Gerenciar Aulas</a>
             <?php endif; ?>
             <a href="index.php" class="btn btn-sm btn-outline-light">← Todos os Cursos</a>

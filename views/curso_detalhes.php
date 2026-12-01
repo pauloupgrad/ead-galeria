@@ -1,14 +1,15 @@
 <?php
+
 /** @var array<string, mixed> $curso */
 $tituloPagina = 'Gerenciar: ' . $curso['titulo'];
 ?>
 <div class="container py-5" style="max-width: 1024px;">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <a href="index.php" class="btn btn-sm btn-outline-secondary">← Voltar</a>
-            <a href="index.php?acao=editar&id=<?= (int)$curso['id'] ?>" class="btn btn-sm btn-outline-primary">Editar Curso</a>
+            <a href="index.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left-square"></i> Voltar</a>
+            <a href="index.php?acao=editar&id=<?= (int)$curso['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square"></i> Editar Curso</a>
         </div>
-        <a href="index.php?acao=assistir&id=<?= (int)$curso['id'] ?>" class="btn btn-success">▶ Abrir Sala de Aula</a>
+        <a href="index.php?acao=assistir&id=<?= (int)$curso['id'] ?>" class="btn btn-success"><i class="bi bi-youtube"></i> Abrir Sala de Aula</a>
     </div>
 
     <?php require __DIR__ . '/_flash.php'; ?>
@@ -24,7 +25,7 @@ $tituloPagina = 'Gerenciar: ' . $curso['titulo'];
     <!-- Novo Módulo -->
     <div class="card shadow-sm mb-4 border-primary">
         <div class="card-body">
-            <h2 class="h6 text-primary mb-3">+ Adicionar Novo Módulo</h2>
+            <h2 class="h6 text-primary mb-3"><i class="bi bi-check-circle-fill"></i> Adicionar Novo Módulo</h2>
             <form action="index.php?acao=adicionar_modulo" method="POST" class="row g-2">
                 <input type="hidden" name="curso_id" value="<?= (int)$curso['id'] ?>">
                 <div class="col-md-2">
@@ -34,7 +35,7 @@ $tituloPagina = 'Gerenciar: ' . $curso['titulo'];
                     <input type="text" name="titulo" class="form-control" placeholder="Título do Módulo" required>
                 </div>
                 <div class="col-md-3">
-                    <button type="submit" class="btn btn-primary w-100">Criar Módulo</button>
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-grid-1x2"></i> Criar Módulo</button>
                 </div>
             </form>
         </div>
@@ -42,13 +43,14 @@ $tituloPagina = 'Gerenciar: ' . $curso['titulo'];
 
     <!-- Lista de Módulos -->
     <?php foreach ($curso['modulos'] as $modulo): ?>
-        <div class="card shadow-sm mb-4">
+        <!-- ADICIONADO O ID DO MÓDULO AQUI PARA SERVIR DE ÂNCORA -->
+        <div class="card shadow-sm mb-4" id="modulo-<?= (int)$modulo['id'] ?>">
             <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
                 <span class="fw-semibold">Módulo <?= (int)$modulo['ordem'] ?>: <?= htmlspecialchars($modulo['titulo']) ?></span>
                 <form action="index.php?acao=excluir_modulo" method="POST" onsubmit="return confirm('Excluir módulo e seus vídeos?');">
                     <input type="hidden" name="id" value="<?= (int)$modulo['id'] ?>">
                     <input type="hidden" name="curso_id" value="<?= (int)$curso['id'] ?>">
-                    <button type="submit" class="btn btn-sm btn-danger">Excluir Módulo</button>
+                    <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i> Excluir Módulo</button>
                 </form>
             </div>
 
@@ -68,7 +70,9 @@ $tituloPagina = 'Gerenciar: ' . $curso['titulo'];
                             <form action="index.php?acao=excluir_video" method="POST">
                                 <input type="hidden" name="id" value="<?= (int)$video['id'] ?>">
                                 <input type="hidden" name="curso_id" value="<?= (int)$curso['id'] ?>">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Remover</button>
+                                <!-- ENVIANDO O MODULO_ID PARA VOLTAR AQUI AO EXCLUIR TAMBÉM -->
+                                <input type="hidden" name="modulo_id" value="<?= (int)$modulo['id'] ?>">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Remover</button>
                             </form>
                         </li>
                     <?php endforeach; ?>
@@ -92,10 +96,29 @@ $tituloPagina = 'Gerenciar: ' . $curso['titulo'];
                         <input type="number" name="duracao_segundos" class="form-control form-control-sm" placeholder="Segundos" required>
                     </div>
                     <div class="col-md-1">
-                        <button type="submit" class="btn btn-sm btn-success w-100">+</button>
+                        <button type="submit" class="btn btn-sm btn-success w-100"><i class="bi bi-check-circle"></i></button>
                     </div>
                 </form>
             </div>
         </div>
     <?php endforeach; ?>
 </div>
+
+<!-- SCRIPT PARA ROLAR ATÉ O MÓDULO E FOCAR NO INPUT DE TÍTULO -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.location.hash && window.location.hash.startsWith('#modulo-')) {
+        const moduloCard = document.querySelector(window.location.hash);
+        if (moduloCard) {
+            // Rola a tela deixando o módulo bem posicionado
+            moduloCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // Coloca o cursor automaticamente no campo "Título da Aula"
+            const inputTitulo = moduloCard.querySelector('input[name="titulo"]');
+            if (inputTitulo) {
+                inputTitulo.focus();
+            }
+        }
+    }
+});
+</script>

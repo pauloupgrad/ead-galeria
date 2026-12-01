@@ -1,16 +1,17 @@
 <?php
 /** @var ?array<string, mixed> $curso */
-$tituloPagina = $curso ? 'Editar Curso' : 'Novo Curso';
+$tituloPagina = $curso ? 'Editar Curso' : 'Cadastrar Novo Curso';
+$tituloBtn = $curso ? 'Atualizar Curso' : 'Cadastrar Curso';
 ?>
 <div class="container py-5" style="max-width: 650px;">
     <div class="mb-3">
-        <a href="index.php" class="text-decoration-none">← Voltar para a lista</a>
+        <a href="index.php" class="text-decoration-none"><i class="bi bi-arrow-left-circle"></i> Voltar para a lista</a>
     </div>
 
     <?php require __DIR__ . '/_flash.php'; ?>
 
     <div class="card shadow-sm">
-        <div class="card-header bg-white py-3">
+        <div class="card-header  py-3">
             <h1 class="h4 mb-0"><?= $tituloPagina ?></h1>
         </div>
         <div class="card-body">
@@ -39,7 +40,7 @@ $tituloPagina = $curso ? 'Editar Curso' : 'Novo Curso';
                     <label class="form-check-label" for="ativoSwitch">Curso Ativo</label>
                 </div>
 
-                <button type="submit" class="btn btn-primary w-100">Salvar Curso</button>
+                <button type="submit" class="btn btn-primary w-100"><?= $tituloBtn ?></button>
             </form>
         </div>
     </div>

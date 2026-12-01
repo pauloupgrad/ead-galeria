@@ -1,11 +1,12 @@
 <?php
 /** @var ?array<string, mixed> $usuario */
-$tituloPagina = $usuario ? 'Editar Usuário' : 'Novo Usuário';
+$tituloPagina = $usuario ? 'Editar Usuário' : 'Cadastrar Novo Usuário';
+$tituloBtn = $usuario ? 'Atualizar Usuário' : 'Cadastrar Usuário';
 ?>
 <div class="container py-5" style="max-width: 680px;">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0"><?= $tituloPagina ?></h1>
-        <a href="index.php?acao=usuarios" class="btn btn-outline-secondary">← Voltar</a>
+        <a href="index.php?acao=usuarios" class="btn btn-outline-secondary"><i class="bi bi-arrow-left-circle"></i> Voltar</a>
     </div>
 
     <?php require __DIR__ . '/_flash.php'; ?>
@@ -47,14 +48,15 @@ $tituloPagina = $usuario ? 'Editar Usuário' : 'Novo Usuário';
                 <div class="mb-4">
                     <label for="nivel" class="form-label fw-semibold">Nível de Acesso</label>
                     <select class="form-select" id="nivel" name="nivel">
-                        <option value="convidado" <?= ($usuario['nivel'] ?? '') === 'convidado' ? 'selected' : '' ?>>Convidado</option>
+                        <option value="Convidado" <?= ($usuario['nivel'] ?? '') === 'Convidado' ? 'selected' : '' ?>>Convidado</option>
+                        <option value="Professor" <?= ($usuario['nivel'] ?? '') === 'Professor' ? 'selected' : '' ?>>Professor</option>
                         <option value="Administrador" <?= ($usuario['nivel'] ?? '') === 'Administrador' ? 'selected' : '' ?>>Administrador</option>
                     </select>
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">
-                    <a href="index.php?acao=usuarios" class="btn btn-outline-secondary">Cancelar</a>
-                    <button type="submit" class="btn btn-primary">Salvar Usuário</button>
+                    <a href="index.php?acao=usuarios" class="btn btn-outline-secondary"><i class="bi bi-arrow-left-circle"></i> Cancelar</a>
+                    <button type="submit" class="btn btn-primary"><?= $tituloBtn ?></button>
                 </div>
             </form>
         </div>

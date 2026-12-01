@@ -128,7 +128,8 @@ readonly class CursoController
             Flash::set('erro', 'Preencha o título e uma URL válida para o vídeo.');
         }
 
-        header("Location: index.php?acao=exibir&id={$cursoId}");
+        // Redireciona diretamente para a âncora do módulo onde o vídeo foi adicionado
+        header("Location: index.php?acao=exibir&id={$cursoId}#modulo-{$moduloId}");
         exit;
     }
 
@@ -136,13 +137,16 @@ readonly class CursoController
     {
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
         $cursoId = filter_input(INPUT_POST, 'curso_id', FILTER_VALIDATE_INT);
+        $moduloId = filter_input(INPUT_POST, 'modulo_id', FILTER_VALIDATE_INT);
 
         if ($id) {
             $this->cursoModel->excluirVideo($id);
             Flash::set('sucesso', 'Aula removida do módulo.');
         }
 
-        header("Location: index.php?acao=exibir&id={$cursoId}");
+        // Mantém a tela posicionada no mesmo módulo após remover a aula
+        $ancora = $moduloId ? "#modulo-{$moduloId}" : '';
+        header("Location: index.php?acao=exibir&id={$cursoId}{$ancora}");
         exit;
     }
 
@@ -160,7 +164,6 @@ readonly class CursoController
         // Carrega o layout mestre que envolve o $conteudo
         require __DIR__ . "/../views/layout.php";
     }
-
 
     public function assistir(int $cursoId, ?int $videoId = null): void
     {
@@ -211,7 +214,6 @@ readonly class CursoController
             'progresso'       => $progresso
         ]);
     }
-
 
     public function concluirAula(): void
     {
